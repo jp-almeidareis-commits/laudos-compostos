@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12355b">
+<title>Laudos Compostos</title>
+<link rel="icon" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<style>
+:root{--az:#12355b;--az2:#1f4e82;--lj:#e07b1a;--ok:#1f8a4c;--nc:#c0392b;--na:#7f8c8d;--fd:#f3f5f8;--bd:#d6dbe2;--tx:#1d2733;--mt:#5d6b7a}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tx);background:var(--fd);font-size:15px}
+a{color:var(--az2)}
+header.app{background:var(--az);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;position:sticky;top:0;z-index:5}
+header.app img{height:30px;background:#fff;border-radius:4px;padding:2px 4px}
+header.app .tt{font-weight:600;flex:1}
+header.app nav a{color:#fff;text-decoration:none;margin-left:12px;font-size:14px;opacity:.9}
+header.app nav a.on{opacity:1;border-bottom:2px solid var(--lj)}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--az)}
+h2{font-size:19px;margin:6px 0 12px;color:var(--az)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--mt);gap:3px}
+input,select,textarea{font:inherit;padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx);width:100%}
+textarea{min-height:70px}
+button,.btn{font:inherit;border:0;border-radius:7px;padding:8px 14px;background:var(--az2);color:#fff;cursor:pointer;display:inline-block;text-decoration:none}
+button.sec,.btn.sec{background:#e6ebf1;color:var(--az)}
+button.lj{background:var(--lj)}
+button.ok{background:var(--ok)}
+button.nc{background:var(--nc)}
+button:disabled{opacity:.45;cursor:default}
+button.pq{padding:4px 9px;font-size:13px}
+.mt{color:var(--mt);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#e6ebf1;color:var(--az)}
+.pill.campo{background:#fff1e2;color:#a65300}.pill.conferencia{background:#e7f0ff;color:#1f4e82}.pill.aprovado{background:#e3f6ea;color:#1f8a4c}.pill.emitido{background:#1f8a4c;color:#fff}.pill.cancelado{background:#eee;color:#888}
+table.l{width:100%;border-collapse:collapse;font-size:14px}
+table.l td,table.l th{border-bottom:1px solid var(--bd);padding:7px 6px;text-align:left}
+table.l tr.click{cursor:pointer}table.l tr.click:hover{background:#f6f9fc}
+.tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto}
+.tabs a{padding:8px 14px;border-radius:8px 8px 0 0;text-decoration:none;color:var(--az);background:#e6ebf1;white-space:nowrap}
+.tabs a.on{background:#fff;border:1px solid var(--bd);border-bottom-color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);background:#fff;color:var(--tx);border-radius:16px;padding:5px 10px;font-size:13px;cursor:pointer}
+.chip.OK{border-color:#9fd3b2;background:#eefaf2}
+.chip.NC{border-color:var(--nc);background:#fdecea;color:var(--nc);font-weight:600}
+.chip.NA{border-color:#ccc;background:#f2f2f2;color:var(--na);text-decoration:line-through}
+.chip b{font-weight:700;margin-right:4px}
+.unit{border-top:1px dashed var(--bd);padding-top:10px;margin-top:10px}
+.unit:first-child{border-top:0;margin-top:0;padding-top:0}
+.slot{border:1px solid var(--bd);border-radius:8px;padding:8px;background:#fff}
+.slot.falta{border-color:var(--lj);background:#fffaf3}
+.slot .nm{font-size:13px;font-weight:600;margin-bottom:6px}
+.slot .ths{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.slot .ths img{width:64px;height:64px;object-fit:cover;border-radius:5px;border:1px solid var(--bd);cursor:pointer}
+.slot .ths img.usada{outline:3px solid var(--ok)}
+.slot label.up{display:inline-block;background:var(--az2);color:#fff;border-radius:6px;padding:5px 9px;font-size:13px;cursor:pointer;margin-right:4px}
+.slot label.up.g{background:#e6ebf1;color:var(--az)}
+.slot input[type=file]{display:none}
+.aviso{background:#fff6e5;border:1px solid #f2c77b;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.erro{background:#fdecea;border:1px solid #e6a39b;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.okbox{background:#eefaf2;border:1px solid #9fd3b2;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+ul.ck{margin:0;padding-left:18px}ul.ck li{margin:3px 0}
+.fila{position:fixed;right:12px;bottom:12px;background:var(--az);color:#fff;border-radius:20px;padding:7px 13px;font-size:13px;z-index:9}
+.fichaRow{border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px;background:#fbfcfd}
+.fichaRow .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.login{max-width:360px;margin:60px auto}
+.login img{display:block;width:180px;margin:0 auto 14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;display:none;z-index:20}
+.dif{color:var(--nc);font-weight:600}
+
+/* ===== Laudo ===== */
+.laudo{background:#fff;width:210mm;max-width:100%;margin:0 auto;font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#000;line-height:1.35}
+.laudo .pg{padding:0 16mm}
+.laudo table{border-collapse:collapse;width:100%}
+.laudo .cab{display:flex;align-items:center;gap:12px;border-bottom:2px solid #12355b;padding:6mm 16mm 3mm}
+.laudo .cab img{height:20mm}
+.laudo .cab .ct{flex:1;text-align:center;font-weight:700;font-size:10pt;line-height:1.3}
+.laudo .rod{border-top:1px solid #12355b;text-align:center;font-size:8pt;padding:2mm 16mm 5mm;line-height:1.35}
+.laudo .rod b{font-size:8.5pt}
+.laudo h4{font-size:11pt;margin:14px 0 6px;color:#12355b;text-transform:uppercase}
+.laudo h5{font-size:10pt;margin:10px 0 5px;text-transform:uppercase}
+.laudo p{margin:4px 0;text-align:justify}
+.laudo table.t td,.laudo table.t th{border:1px solid #444;padding:3px 4px;font-size:8.5pt;text-align:center;vertical-align:middle}
+.laudo table.t th{background:#dbe5f1;font-weight:700}
+.laudo table.t td.e{text-align:left}
+.laudo table.id td{border:1px solid #444;padding:4px 6px;font-size:9.5pt}
+.laudo table.id td.r{font-weight:700;background:#dbe5f1;width:22%}
+.laudo .ncf{color:#c00;font-weight:700}
+.laudo .fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:6px 0 10px;break-inside:auto}
+.laudo .fotos figure{margin:0;text-align:center;break-inside:avoid}
+.laudo .fotos img{width:100%;height:52mm;object-fit:cover;border:1px solid #888}
+.laudo .fotos figcaption{font-size:8.5pt;font-weight:700;margin-top:1mm}
+.laudo .capa{text-align:center;margin:10px 0;break-inside:avoid}
+.laudo .capa img{max-width:100%;max-height:150mm;border:1px solid #888}
+.laudo .ass{margin-top:24px;text-align:center;break-inside:avoid}
+.laudo .ass p{text-align:center;margin:2px 0}
+.laudo .faltafoto{border:1px dashed #c00;color:#c00;height:52mm;display:flex;align-items:center;justify-content:center;font-size:9pt}
+.laudo .blk{break-inside:avoid}
+.laudo-wrap{background:#888;padding:14px 0;border-radius:8px}
+.prt-cab,.prt-rod{display:none}
+
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  body.imprimindo header.app,body.imprimindo .noprint,body.imprimindo #toast,body.imprimindo .fila{display:none!important}
+  body.imprimindo main{max-width:none;padding:0;margin:0}
+  body.imprimindo .laudo-wrap{background:none;padding:0}
+  body.imprimindo .laudo{width:auto;margin:0}
+  body.imprimindo .laudo>.cab,body.imprimindo .laudo>.rod{display:none}
+  body.imprimindo .prt-cab{display:flex;position:fixed;top:0;left:0;right:0;background:#fff}
+  body.imprimindo .prt-rod{display:block;position:fixed;bottom:0;left:0;right:0;background:#fff}
+  body.imprimindo .laudo .sp-top{height:33mm}
+  body.imprimindo .laudo .sp-bot{height:22mm}
+  body.imprimindo .laudo table.moldura>thead>tr>td,body.imprimindo .laudo table.moldura>tfoot>tr>td{padding:0;border:0}
+  .laudo h4{break-after:avoid}
+  .laudo table.t tr{break-inside:avoid}
+}
+.laudo .sp-top,.laudo .sp-bot{height:0}
+</style>
+</head>
+<body>
+<header class="app noprint" id="topo" style="display:none">
+  <img src="logo.png" alt="">
+  <div class="tt">Laudos Compostos</div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"><p class="mt">Carregando…</p></main>
+<div id="toast"></div>
+<div class="fila noprint" id="fila" style="display:none"></div>
+
+<script>
+'use strict';
+// ====== Configuração (chaves públicas; os dados ficam protegidos por login e RLS) ======
+const SUPA_URL = 'https://bdcwhalqakgtiajikoad.supabase.co';
+const SUPA_KEY = 'sb_publishable_CnEFkFloss_cqLXoVKJnfA_FTw_bVeW';
+const BUCKET = 'laudos';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+const EMPRESA = {
+  nome: 'H. VELOSO SOARES COMPOSTOS ENGENHARIA & MANUTENÇÃO',
+  nomeAss: 'H. Veloso Soares Compostos Engenharia & Manutenção',
+  endereco: 'Av. Ney Siqueira Lopes, Centro, Dores do Rio Preto / ES - CEP: 29580-000',
+  cnpj: '35.230.742/0001-98', tel: '(28) 99985-7915',
+  resp: 'Hugo Veloso Soares', titulo: 'Engenheiro Mecânico – CREA-ES 050105/D – RNP 0818803134',
+  cidade: 'Dores do Rio Preto/ES'
+};
+
+// ====== Utilidades ======
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n ?? '').padStart(2, '0');
+const up = v => String(v ?? '').toUpperCase();
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); }
+function erro(e) { console.error(e); toast('Erro: ' + (e?.message || e), 5000); }
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function dataExtenso(iso) { if (!iso) return '___ de ________ de ____'; const [a, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; }
+function dataBR(iso) { if (!iso) return '__/__/____'; const [a, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${a}`; }
+function hoje() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function milhar(n) { const x = Number(String(n).replace(/\D/g, '')); return x ? x.toLocaleString('pt-BR') : (n || ''); }
+const STATUS = { campo: 'Em campo', conferencia: 'Em conferência', aprovado: 'Aprovado', emitido: 'Emitido', cancelado: 'Cancelado' };
+const pill = s => `<span class="pill ${esc(s)}">${esc(STATUS[s] || s)}</span>`;
+
+let EU = null; // membro logado {user_id,nome,papel}
+const podeAprovar = () => EU && (EU.papel === 'engenheiro' || EU.papel === 'admin');
+
+// ====== Ficha do posto ======
+const FICHA_VAZIA = () => ({ tanques_fisicos: [], tanques: [], bombas: [], filtros: [], motivo: 'Cumprimento de condicionantes da licença ambiental', objetivo: '', classe: '3', parede_dupla: true, monitoramento_eletronico: true });
+const FICHA_COLS = {
+  tanques_fisicos: { titulo: 'Tanques (corpo físico)', ajuda: 'Um por tanque enterrado. Use letras (A, B, C) e ligue os compartimentos abaixo a elas.', cols: [['id', 'Tanque'], ['tipo', 'Tipo', ['pleno', 'bipartido', 'tripartido']], ['capacidade_l', 'Capacidade (L)'], ['divisao', 'Divisão (ex. 15/15)'], ['fabricante', 'Fabricante'], ['modelo', 'Modelo'], ['serie', 'Nº de série'], ['ano', 'Fabricação (mm/aaaa)']] },
+  tanques: { titulo: 'Compartimentos', ajuda: 'Um por produto armazenado, na numeração usada no posto e no ensaio.', cols: [['n', 'Nº'], ['produto', 'Produto'], ['sigla', 'Sigla'], ['capacidade_l', 'Capacidade (L)'], ['tanque_fisico', 'Tanque'], ['filtro', 'Filtro nº'], ['bombas', 'Bomba(s)'], ['bicos', 'Bico(s)']] },
+  bombas: { titulo: 'Bombas', ajuda: 'Dados da plaqueta de cada bomba.', cols: [['n', 'Nº'], ['fabricante', 'Fabricante'], ['modelo', 'Modelo'], ['serie', 'Nº de série'], ['ano', 'Ano'], ['produtos', 'Produto(s)'], ['bicos', 'Bicos']] },
+  filtros: { titulo: 'Filtros', ajuda: '', cols: [['n', 'Nº'], ['fabricante', 'Fabricante'], ['modelo', 'Modelo'], ['serie', 'Nº de série'], ['produto', 'Produto']] }
+};
+function normFicha(f) { const b = FICHA_VAZIA(); f = Object.assign(b, f || {}); for (const k of Object.keys(FICHA_COLS)) if (!Array.isArray(f[k])) f[k] = []; return f; }
+
+// ====== Checklist (tudo começa OK; o encarregado marca só o que for diferente) ======
+const SECOES = [
+  { id: 'sump', titulo: 'Sump do tanque', por: 'tanque', comps: ['Tubo PEAD', 'Tubo flexível', 'Caixa de sump', 'Anel de vedação do sump', 'Tampa de vedação', 'Anel de vedação do tanque', 'Parafusos', 'Parede', 'Flange de vedação', 'Luva de conexão', 'Conexões metálicas'] },
+  { id: 'descarga', titulo: 'Descarga / monitoramento', por: 'tanque', comps: ['Válvula antitransbordamento', 'Spill de monitoramento intersticial', 'Spill de descarga completo', 'Tubo de enchimento'] },
+  { id: 'respiro', titulo: 'Respiro', por: 'tanque', comps: ['Base do respiro', 'Tubo metálico', 'Terminal de respiro', 'Válvula de esfera flutuante'] },
+  { id: 'linhacomb', titulo: 'Linha de combustível', por: 'tanque', comps: ['Linha'] },
+  { id: 'linha', titulo: 'Sump da bomba (linhas)', por: 'bomba', comps: ['Tubo PEAD', 'Tubo flexível', 'Caixa de sump', 'Flange de vedação', 'Luva de conexão', 'Conexões metálicas'] },
+  { id: 'bomba', titulo: 'Equipamentos da bomba', por: 'bomba', comps: ['Tubo flexível', 'Válvula check', 'Válvula antitransbordamento', 'Motor', 'Mangueira: conexão com a bomba', 'Mangueira: tubo', 'Mangueira: conexão com o bico', 'Bico: gatilho', 'Bico: proteção externa', 'Bico metálico'] },
+  { id: 'camaras', titulo: 'Câmaras de contenção', comps: ['Câmara de contenção da unidade abastecedora', 'Câmara de contenção unidade de filtragem', 'Câmara de contenção para interligação de tubulação', 'Câmara de contenção da boca de visita do tanque', 'Câmara de contenção da descarga de combustível', 'Câmara de contenção para medição', 'Câmara de contenção do monitoramento intersticial'] },
+  { id: 'vazamento', titulo: 'Proteção contra vazamentos', comps: ['Controle de estoque', 'Ensaio de estanqueidade', 'Válvula de retenção na linha de sucção', 'Monitoramento intersticial e em câmaras de contenção', 'Monitoramento tubulação secundária'] },
+  { id: 'derrame', titulo: 'Proteção contra derrame', comps: ['Câmara de acesso a boca de visita', 'Contenção de vazamentos sob a unidade abastecedora', 'Canaleta de contenção', 'Contenção de vazamento sob a unidade de filtragem', 'Caixa separadora de água e óleo'] },
+  { id: 'transbordamento', titulo: 'Proteção contra transbordamento', comps: ['Descarga selada', 'Câmara de contenção da descarga de combustível', 'Válvula anti-transbordamento', 'Válvula de esfera flutuante'] },
+  { id: 'escoamento', titulo: 'Escoamento / CSAO', comps: ['Calhas', 'CSAO'] },
+  { id: 'equip', titulo: 'Equipamentos e monitoramento', simnao: true, comps: ['Sistemas de monitoramento intersticial e medição eletrônica', 'Válvula de retenção junto as bombas', 'Proteção contra derramamento', 'Câmara de acesso a boca de visita do tanque', 'Contenção de vazamento sob a unidade abastecedora', 'Canaleta de contenção da cobertura', 'CSAO – Caixa separadora de água e óleo', 'Proteção contra transbordamento', 'Descarga selada', 'Câmara de contenção de descarga', 'Válvula de proteção contra transbordamento', 'Válvula de retenção de esfera flutuante'] }
+];
+const PISO_AMB = ['Descarga / Abastecimento', 'Abastecimento veicular', 'Demais áreas do posto'];
+const PISO_TIPOS = ['TERRA NUA', 'BLOQUETE', 'CIMENTADO', 'CONCRETO', 'CERÂMICAS', 'ROCHAS', 'ASFALTOS'];
+const PISO_PADRAO = ['CONCRETO', 'CONCRETO', 'BLOQUETE'];
+const chave = (sec, u, c) => `${sec}|${u}|${c}`;
+function estado(R, sec, u, c) { return R?.itens?.[chave(sec, u, c)]?.s || 'OK'; }
+function unidades(sec, F) { if (sec.por === 'tanque') return F.tanques.map(t => t.n); if (sec.por === 'bomba') return F.bombas.map(b => b.n); return ['0']; }
+function rotuloUnidade(sec, u, F) {
+  if (sec.por === 'tanque') { const t = F.tanques.find(x => String(x.n) === String(u)); return `Compartimento ${pad2(u)}${t?.produto ? ' – ' + t.produto : ''}`; }
+  if (sec.por === 'bomba') { const b = F.bombas.find(x => String(x.n) === String(u)); return `Bomba ${pad2(u)}${b?.produtos ? ' – ' + b.produtos : ''}`; }
+  return '';
+}
+function listaNC(R, F) {
+  const out = [];
+  for (const sec of SECOES) for (const u of unidades(sec, F)) for (const c of sec.comps) {
+    const e = R?.itens?.[chave(sec.id, u, c)];
+    if (e && e.s === 'NC') out.push({ sec, u, c, obs: e.o || '' });
+  }
+  return out;
+}
+
+// ====== Fotos esperadas a partir da ficha ======
+function slotsFotos(F) {
+  const s = [{ item: 'fachada', nome: 'Fachada do posto (capa do laudo)', obr: true }];
+  for (const t of F.tanques) {
+    s.push({ item: `tanque:${t.n}:sump`, nome: `Sump do compartimento ${pad2(t.n)} (${t.produto || ''})`, obr: true });
+    s.push({ item: `tanque:${t.n}:descarga`, nome: `Descarga do compartimento ${pad2(t.n)} (${t.produto || ''})`, obr: true });
+  }
+  for (const tf of F.tanques_fisicos) s.push({ item: `tanque_fisico:${tf.id}:plaqueta`, nome: `Plaqueta do tanque ${tf.id}`, obr: false });
+  for (const b of F.bombas) {
+    s.push({ item: `bomba:${b.n}:frente`, nome: `Bomba ${pad2(b.n)} – frente`, obr: true });
+    s.push({ item: `bomba:${b.n}:interior`, nome: `Bomba ${pad2(b.n)} – interior aberto`, obr: true });
+    s.push({ item: `bomba:${b.n}:plaqueta`, nome: `Bomba ${pad2(b.n)} – plaqueta`, obr: true });
+  }
+  for (const f of F.filtros) {
+    s.push({ item: `filtro:${f.n}:foto`, nome: `Filtro ${pad2(f.n)} (${f.produto || ''})`, obr: true });
+    s.push({ item: `filtro:${f.n}:plaqueta`, nome: `Filtro ${pad2(f.n)} – plaqueta`, obr: false });
+  }
+  s.push({ item: 'geral', nome: 'Outras fotos (pisos, CSAO, respiros, irregularidades)', obr: false, varias: true });
+  return s;
+}
+
+// ====== Fila de fotos sem sinal (IndexedDB) ======
+const FILA_DB = 'laudos-fila';
+function abrirFila() { return new Promise((ok, no) => { const r = indexedDB.open(FILA_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function filaOp(modo, fn) { const db = await abrirFila(); return new Promise((ok, no) => { const tx = db.transaction('fotos', modo); const st = tx.objectStore('fotos'); const r = fn(st); tx.oncomplete = () => ok(r?.result); tx.onerror = () => no(tx.error); }); }
+const filaPor = it => filaOp('readwrite', st => st.add(it));
+const filaTodos = () => filaOp('readonly', st => st.getAll());
+const filaTira = id => filaOp('readwrite', st => st.delete(id));
+async function mostraFila() { try { const n = (await filaTodos()).length; const el = $('#fila'); el.style.display = n ? 'block' : 'none'; el.textContent = `${n} foto(s) esperando sinal`; } catch (e) { } }
+let processando = false;
+async function processarFila() {
+  if (processando || !navigator.onLine || !EU) return; processando = true;
+  try { for (const it of await filaTodos()) { try { await subirFoto(it); await filaTira(it.id); } catch (e) { console.warn('fila', e); break; } } }
+  finally { processando = false; mostraFila(); }
+}
+window.addEventListener('online', processarFila);
+
+// ====== Fotos: reduzir no aparelho e enviar ======
+async function reduzir(file, max) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+  return await new Promise(ok => c.toBlob(ok, 'image/jpeg', max > 1000 ? 0.85 : 0.7));
+}
+const seguro = s => String(s).replace(/[^a-zA-Z0-9_-]+/g, '_');
+async function subirFoto(it) {
+  const base = `servicos/${it.sid}/${seguro(it.item)}-${it.ts}`;
+  const r1 = await sb.storage.from(BUCKET).upload(base + '.jpg', it.blob, { contentType: 'image/jpeg', upsert: true }); if (r1.error) throw r1.error;
+  if (it.thumb) await sb.storage.from(BUCKET).upload(base + '-t.jpg', it.thumb, { contentType: 'image/jpeg', upsert: true });
+  const { data: ja } = await sb.from('laudo_arquivos').select('id').eq('caminho', base + '.jpg').maybeSingle();
+  if (!ja) { const r2 = await sb.from('laudo_arquivos').insert({ servico_id: it.sid, tipo: 'foto', item: it.item, caminho: base + '.jpg', nome_original: it.nome, tirada_em: it.tirada }); if (r2.error) throw r2.error; }
+}
+async function receberFotos(sid, item, files) {
+  for (const file of files) {
+    toast('Preparando foto…');
+    const it = { sid, item, ts: Date.now() + Math.floor(Math.random() * 1000), nome: file.name, tirada: new Date(file.lastModified || Date.now()).toISOString(), blob: await reduzir(file, 2400), thumb: await reduzir(file, 360) };
+    try { if (!navigator.onLine) throw new Error('sem sinal'); await subirFoto(it); toast('Foto enviada'); }
+    catch (e) { await filaPor(it); toast('Sem sinal: a foto fica guardada e sobe quando voltar a conexão', 4000); }
+  }
+  mostraFila();
+}
+async function urlsAssinadas(caminhos, seg = 3600) {
+  const out = {}; const lista = [...new Set(caminhos.filter(Boolean))];
+  for (let i = 0; i < lista.length; i += 100) {
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(lista.slice(i, i + 100), seg);
+    if (error) throw error; for (const d of data || []) if (d.signedUrl) out[d.path] = d.signedUrl;
+  }
+  return out;
+}
+const thumbDe = c => c.replace(/\.jpg$/, '-t.jpg');
+
+// ====== Dados ======
+async function carregarServico(id) {
+  const { data: s, error } = await sb.from('laudo_servicos').select('*, posto:laudo_postos(*)').eq('id', id).single(); if (error) throw error;
+  const { data: arqs, error: e2 } = await sb.from('laudo_arquivos').select('*').eq('servico_id', id).order('ordem').order('criado_em'); if (e2) throw e2;
+  s.ficha_campo = normFicha(s.ficha_campo || s.posto.ficha); s.respostas = s.respostas || {}; s.respostas.itens = s.respostas.itens || {}; s.decisoes = s.decisoes || {}; s.pendencias = s.pendencias || [];
+  return { s, arqs: arqs || [] };
+}
+async function salvarServico(id, campos) { const { error } = await sb.from('laudo_servicos').update(campos).eq('id', id); if (error) throw error; }
+function fotoUsada(arqs, item, D) {
+  const lista = arqs.filter(a => a.tipo === 'foto' && a.item === item);
+  const esc_ = D?.fotos?.[item]; const e = esc_ && lista.find(a => a.id === esc_);
+  return e || lista[lista.length - 1] || null;
+}
+
+// ====== Rotas ======
+const ROTAS = [];
+function rota(re, fn) { ROTAS.push([re, fn]); }
+async function render() {
+  const h = location.hash.replace(/^#/, '') || '/';
+  desenhaNav(h);
+  for (const [re, fn] of ROTAS) { const m = h.match(re); if (m) { try { await fn(...m.slice(1)); } catch (e) { $('#app').innerHTML = `<div class="erro">${esc(e.message || e)}</div>`; console.error(e); } return; } }
+  location.hash = '#/';
+}
+function desenhaNav(h) {
+  if (!EU) { $('#topo').style.display = 'none'; return; }
+  $('#topo').style.display = 'flex';
+  const it = [['#/', 'Serviços'], ['#/postos', 'Postos']]; if (EU.papel === 'admin') it.push(['#/equipe', 'Equipe']);
+  $('#nav').innerHTML = it.map(([u, t]) => `<a href="${u}" class="${('#' + h) === u || ('#' + h).startsWith(u + '/') && u !== '#/' ? 'on' : ''}">${t}</a>`).join('') + `<a href="#" id="sair">Sair</a>`;
+  $('#sair').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); EU = null; iniciar(); };
+}
+window.addEventListener('hashchange', render);
+
+// ====== Login ======
+function telaLogin(msg) {
+  $('#topo').style.display = 'none';
+  $('#app').innerHTML = `<div class="login card"><img src="logo.png" alt="Compostos">
+    <h2 style="text-align:center">Laudos Compostos</h2>${msg ? `<div class="erro">${esc(msg)}</div>` : ''}
+    <form id="fl"><label class="f">E-mail<input type="email" id="le" required autocomplete="username"></label><br>
+    <label class="f">Senha<input type="password" id="ls" required autocomplete="current-password"></label><br>
+    <button style="width:100%">Entrar</button></form>
+    <p class="mt" style="text-align:center">O acesso é criado pelo administrador.</p></div>`;
+  $('#fl').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $('#le').value.trim(), password: $('#ls').value }); if (error) return telaLogin('E-mail ou senha não conferem.'); iniciar(); };
+}
+async function iniciar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return telaLogin();
+  const { data: m } = await sb.from('laudo_membros').select('*').eq('user_id', session.user.id).maybeSingle();
+  if (!m) { $('#topo').style.display = 'none'; $('#app').innerHTML = `<div class="login card"><h2>Sem acesso ainda</h2><p>O login <b>${esc(session.user.email)}</b> entrou, mas ainda não faz parte da equipe dos laudos. Peça ao administrador para cadastrar.</p><button class="sec" id="sx">Sair</button></div>`; $('#sx').onclick = async () => { await sb.auth.signOut(); iniciar(); }; return; }
+  EU = m; mostraFila(); processarFila(); render();
+}
+
+// ====== Tela: serviços ======
+rota(/^\/$/, async () => {
+  const [{ data: sv, error }, { data: ps }] = await Promise.all([
+    sb.from('laudo_servicos').select('id,tipo,status,data_vistoria,data_emissao,art,posto:laudo_postos(nome_curto,razao_social,municipio)').order('criado_em', { ascending: false }).limit(200),
+    sb.from('laudo_postos').select('id,nome_curto,razao_social').order('nome_curto')
+  ]); if (error) throw error;
+  const filtro = sessionStorage.getItem('fs') || 'abertos';
+  const lista = (sv || []).filter(s => filtro === 'todos' || (filtro === 'abertos' ? !['emitido', 'cancelado'].includes(s.status) : s.status === filtro));
+  $('#app').innerHTML = `<h2>Serviços de laudo</h2>
+  <div class="card"><h3>Novo serviço</h3><div class="row">
+    <select id="np" style="flex:2;min-width:200px"><option value="">Escolha o posto…</option>${(ps || []).map(p => `<option value="${p.id}">${esc(p.nome_curto || p.razao_social)}</option>`).join('')}</select>
+    <input type="date" id="nd" value="${hoje()}" style="flex:1;min-width:140px">
+    <button id="nb">Abrir serviço</button></div>
+    <p class="mt">A ficha do posto (tanques, bombas e filtros) é copiada para o serviço e vira o roteiro do encarregado no campo.</p></div>
+  <div class="card"><div class="row" style="margin-bottom:8px"><b style="flex:1">Lista</b>
+    <select id="fs" style="width:auto">${[['abertos', 'Em andamento'], ['campo', 'Em campo'], ['conferencia', 'Em conferência'], ['aprovado', 'Aprovados'], ['emitido', 'Emitidos'], ['todos', 'Todos']].map(([v, t]) => `<option value="${v}" ${v === filtro ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  ${lista.length ? `<table class="l"><tr><th>Posto</th><th>Vistoria</th><th>Situação</th></tr>${lista.map(s => `<tr class="click" data-id="${s.id}"><td>${esc(s.posto?.nome_curto || s.posto?.razao_social)}<div class="mt">${esc(s.posto?.municipio || '')}</div></td><td>${dataBR(s.data_vistoria)}</td><td>${pill(s.status)}</td></tr>`).join('')}</table>` : '<p class="mt">Nenhum serviço aqui.</p>'}</div>`;
+  $('#fs').onchange = e => { sessionStorage.setItem('fs', e.target.value); render(); };
+  $$('tr.click').forEach(tr => tr.onclick = () => location.hash = `#/servico/${tr.dataset.id}/campo`);
+  $('#nb').onclick = async () => {
+    const pid = $('#np').value; if (!pid) return toast('Escolha o posto');
+    const { data: p, error: e1 } = await sb.from('laudo_postos').select('ficha').eq('id', pid).single(); if (e1) return erro(e1);
+    const { data, error: e2 } = await sb.from('laudo_servicos').insert({ posto_id: Number(pid), data_vistoria: $('#nd').value || null, cidade_emissao: EMPRESA.cidade, ficha_campo: normFicha(p.ficha) }).select('id').single(); if (e2) return erro(e2);
+    location.hash = `#/servico/${data.id}/campo`;
+  };
+});
+
+// ====== Tela: postos ======
+rota(/^\/postos$/, async () => {
+  const { data, error } = await sb.from('laudo_postos').select('id,nome_curto,razao_social,cnpj,municipio,uf,ficha').order('nome_curto'); if (error) throw error;
+  $('#app').innerHTML = `<h2>Postos</h2><div class="card"><div class="row" style="margin-bottom:8px"><b style="flex:1">${data.length} posto(s)</b><a class="btn" href="#/posto/novo">Novo posto</a></div>
+  <table class="l"><tr><th>Posto</th><th>CNPJ</th><th>Ficha</th></tr>${data.map(p => { const f = normFicha(p.ficha); return `<tr class="click" data-id="${p.id}"><td>${esc(p.nome_curto || p.razao_social)}<div class="mt">${esc(p.municipio || '')}${p.uf ? '/' + esc(p.uf) : ''}</div></td><td>${esc(p.cnpj || '')}</td><td class="mt">${f.tanques.length} comp., ${f.bombas.length} bombas, ${f.filtros.length} filtros</td></tr>`; }).join('')}</table></div>`;
+  $$('tr.click').forEach(tr => tr.onclick = () => location.hash = `#/posto/${tr.dataset.id}`);
+});
+
+function fichaEditor(F, idp) {
+  const blocos = Object.entries(FICHA_COLS).map(([k, def]) => `<div class="card"><h3>${def.titulo}</h3>${def.ajuda ? `<p class="mt">${def.ajuda}</p>` : ''}
+    <div id="${idp}-${k}">${F[k].map((row, i) => `<div class="fichaRow"><div class="grid">${def.cols.map(([c, t, op]) => `<label class="f">${t}${op ? `<select data-k="${k}" data-i="${i}" data-c="${c}"><option></option>${op.map(o => `<option ${row[c] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-k="${k}" data-i="${i}" data-c="${c}" value="${esc(row[c] ?? '')}">`}</label>`).join('')}</div>
+    <div style="text-align:right;margin-top:6px"><button class="sec pq" data-del="${k}" data-i="${i}">Remover</button></div></div>`).join('')}</div>
+    <button class="sec pq" data-add="${k}">+ Adicionar</button></div>`).join('');
+  return `${blocos}<div class="card"><h3>Outros dados</h3><div class="grid" style="grid-template-columns:1fr">
+    <label class="f">Motivo / assunto<input data-s="motivo" value="${esc(F.motivo)}"></label>
+    <label class="f">Objetivo (o que a licença pede; deixe em branco para o texto-padrão)<textarea data-s="objetivo" rows="4">${esc(F.objetivo)}</textarea></label></div>
+    <div class="row" style="margin-top:8px"><label><input type="checkbox" data-b="parede_dupla" style="width:auto" ${F.parede_dupla ? 'checked' : ''}> Tanques de parede dupla</label>
+    <label><input type="checkbox" data-b="monitoramento_eletronico" style="width:auto" ${F.monitoramento_eletronico ? 'checked' : ''}> Monitoramento intersticial eletrônico</label></div></div>`;
+}
+function ligarFicha(raiz, F, redesenha) {
+  $$('[data-k]', raiz).forEach(el => el.onchange = () => { F[el.dataset.k][el.dataset.i][el.dataset.c] = el.value.trim(); });
+  $$('[data-s]', raiz).forEach(el => el.onchange = () => { F[el.dataset.s] = el.value; });
+  $$('[data-b]', raiz).forEach(el => el.onchange = () => { F[el.dataset.b] = el.checked; });
+  $$('[data-add]', raiz).forEach(b => b.onclick = () => { const k = b.dataset.add; const n = F[k].length + 1; F[k].push(k === 'tanques_fisicos' ? { id: String.fromCharCode(64 + n) } : { n: pad2(n) }); redesenha(); });
+  $$('[data-del]', raiz).forEach(b => b.onclick = () => { if (!confirm('Remover esta linha?')) return; F[b.dataset.del].splice(Number(b.dataset.i), 1); redesenha(); });
+}
+rota(/^\/posto\/(novo|\d+)$/, async id => {
+  let p = { razao_social: '', ficha: FICHA_VAZIA() };
+  if (id !== 'novo') { const { data, error } = await sb.from('laudo_postos').select('*').eq('id', id).single(); if (error) throw error; p = data; }
+  const F = normFicha(clone(p.ficha));
+  const CAMPOS = [['razao_social', 'Razão social'], ['nome_curto', 'Nome curto'], ['cnpj', 'CNPJ'], ['bandeira', 'Bandeira'], ['logradouro', 'Logradouro'], ['numero', 'Nº'], ['bairro', 'Bairro'], ['municipio', 'Município'], ['uf', 'UF'], ['cep', 'CEP']];
+  const desenha = () => {
+    $('#app').innerHTML = `<h2>${id === 'novo' ? 'Novo posto' : esc(p.nome_curto || p.razao_social)}</h2>
+    <div class="card"><h3>Identificação</h3><div class="grid">${CAMPOS.map(([c, t]) => `<label class="f">${t}<input data-p="${c}" value="${esc(p[c] ?? '')}"></label>`).join('')}</div>
+    <label class="f" style="margin-top:8px">Observações<textarea data-p="obs">${esc(p.obs ?? '')}</textarea></label></div>
+    ${fichaEditor(F, 'pf')}
+    <div class="row"><button id="sv" class="ok">Salvar posto</button><a class="btn sec" href="#/postos">Voltar</a></div>`;
+    $$('[data-p]').forEach(el => el.onchange = () => { p[el.dataset.p] = el.value.trim(); });
+    ligarFicha($('#app'), F, desenha);
+    $('#sv').onclick = async () => {
+      if (!p.razao_social) return toast('Preencha a razão social');
+      const reg = { ficha: F, obs: p.obs || null }; for (const [c] of CAMPOS) reg[c] = p[c] || null;
+      const q = id === 'novo' ? sb.from('laudo_postos').insert(reg).select('id').single() : sb.from('laudo_postos').update(reg).eq('id', id).select('id').single();
+      const { data, error } = await q; if (error) return erro(error);
+      toast('Posto salvo'); if (id === 'novo') location.hash = `#/posto/${data.id}`;
+    };
+  };
+  desenha();
+});
+
+// ====== Tela: equipe (admin) ======
+rota(/^\/equipe$/, async () => {
+  const { data, error } = await sb.from('laudo_membros').select('*').order('nome'); if (error) throw error;
+  $('#app').innerHTML = `<h2>Equipe</h2><div class="card"><table class="l"><tr><th>Nome</th><th>Papel</th></tr>${data.map(m => `<tr><td>${esc(m.nome)}</td><td>${esc(m.papel)}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>Cadastrar pessoa</h3><p class="mt">Primeiro crie o login (e-mail e senha) no painel do Supabase, em Authentication › Users › Add user. Depois cadastre aqui com o mesmo e-mail.</p>
+  <div class="grid"><label class="f">E-mail<input id="me" type="email"></label><label class="f">Nome<input id="mn"></label>
+  <label class="f">Papel<select id="mp"><option value="encarregado">Encarregado (campo)</option><option value="engenheiro">Engenheiro (confere e aprova)</option><option value="admin">Administrador</option></select></label></div><br>
+  <button id="mb">Cadastrar</button></div>`;
+  $('#mb').onclick = async () => {
+    const { data: r, error } = await sb.rpc('laudo_adicionar_membro', { p_email: $('#me').value, p_nome: $('#mn').value.trim(), p_papel: $('#mp').value });
+    if (error) return erro(error); if (r === 'nao_encontrado') return toast('Esse e-mail ainda não tem login no Supabase', 4500);
+    toast('Cadastrado'); render();
+  };
+});
+
+// ====== Tela: serviço ======
+rota(/^\/servico\/(\d+)\/?(campo|documentos|conferencia|laudo)?$/, async (id, aba = 'campo') => {
+  const { s, arqs } = await carregarServico(id);
+  const p = s.posto;
+  const abas = [['campo', 'Campo'], ['documentos', 'Documentos'], ['conferencia', 'Conferência'], ['laudo', 'Laudo']];
+  $('#app').innerHTML = `<div class="noprint"><div class="row" style="margin-bottom:6px"><h2 style="flex:1;margin:0">${esc(p.nome_curto || p.razao_social)}</h2>${pill(s.status)}</div>
+    <p class="mt" style="margin-top:0">${esc(p.municipio || '')}${p.uf ? '/' + esc(p.uf) : ''} · vistoria ${dataBR(s.data_vistoria)} · laudo de integridade (SASC)</p>
+    <div class="tabs">${abas.map(([k, t]) => `<a href="#/servico/${id}/${k}" class="${k === aba ? 'on' : ''}">${t}</a>`).join('')}</div></div><div id="aba"></div>`;
+  await ({ campo: abaCampo, documentos: abaDocs, conferencia: abaConf, laudo: abaLaudo })[aba](s, arqs);
+});
+
+async function abaCampo(s, arqs) {
+  const F = s.ficha_campo, R = s.respostas, el = $('#aba');
+  const travado = !['campo', 'conferencia'].includes(s.status) && !podeAprovar();
+  const fotos = arqs.filter(a => a.tipo === 'foto');
+  const urls = await urlsAssinadas(fotos.map(a => thumbDe(a.caminho)));
+  const fila = (await filaTodos().catch(() => [])).filter(x => String(x.sid) === String(s.id));
+  const slots = slotsFotos(F);
+  const faltam = slots.filter(x => x.obr && !fotos.some(a => a.item === x.item) && !fila.some(q => q.item === x.item));
+  const pend = (s.pendencias || []).filter(x => !x.resolvida);
+  const salvarR = async () => { try { await salvarServico(s.id, { respostas: R }); } catch (e) { erro(e); } };
+
+  el.innerHTML = `
+  ${pend.length ? `<div class="aviso"><b>O engenheiro pediu:</b><ul class="ck">${pend.map(x => `<li>${esc(x.texto)}</li>`).join('')}</ul></div>` : ''}
+  <div class="card"><h3>1. Fotos</h3><p class="mt">Tire as fotos na ordem. A fachada vira a capa do laudo, então pegue o posto inteiro, de frente. ${faltam.length ? `<b>Faltam ${faltam.length} obrigatória(s).</b>` : '<b>Todas as obrigatórias estão aqui.</b>'}</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${slots.map(sl => {
+    const ls = fotos.filter(a => a.item === sl.item); const q = fila.filter(x => x.item === sl.item); const usada = fotoUsada(arqs, sl.item, s.decisoes);
+    const falta = sl.obr && !ls.length && !q.length;
+    return `<div class="slot ${falta ? 'falta' : ''}"><div class="nm">${esc(sl.nome)}${sl.obr ? ' *' : ''}</div>
+      <div class="ths">${ls.map(a => `<img src="${esc(urls[thumbDe(a.caminho)] || '')}" data-ver="${esc(a.caminho)}" class="${usada?.id === a.id && !sl.varias ? 'usada' : ''}" alt="">`).join('')}${q.map(() => `<span class="mt">⏳ na fila</span>`).join('')}</div>
+      ${travado ? '' : `<label class="up">Câmera<input type="file" accept="image/*" capture="environment" data-item="${esc(sl.item)}"></label><label class="up g">Galeria<input type="file" accept="image/*" ${sl.varias ? 'multiple' : ''} data-item="${esc(sl.item)}"></label>`}</div>`;
+  }).join('')}</div></div>
+
+  <div class="card"><h3>2. Conferir a ficha no local</h3><p class="mt">Confira números de série e capacidades pelas plaquetas. Corrija aqui o que estiver diferente; o engenheiro vê as diferenças.</p>
+  <details><summary style="cursor:pointer;color:var(--az2)">Abrir a ficha (${F.tanques.length} compartimentos, ${F.bombas.length} bombas, ${F.filtros.length} filtros)</summary><div id="fc" style="margin-top:10px"></div>
+  ${travado ? '' : '<button class="ok" id="fcs">Salvar ficha conferida</button>'}</details></div>
+
+  <div class="card"><h3>3. Checklist</h3><p class="mt">Tudo já vem como OK. Toque num item só se ele estiver diferente: um toque marca <b>não conforme</b>, outro toque marca <b>não existe</b>, o terceiro volta para OK.</p>
+  ${SECOES.map(sec => `<div class="card" style="background:#fbfcfd"><h3>${sec.titulo}</h3>${unidades(sec, F).map(u => `<div class="unit">${sec.por ? `<div class="mt" style="margin-bottom:5px"><b>${esc(rotuloUnidade(sec, u, F))}</b></div>` : ''}
+    <div class="chips">${sec.comps.map(c => { const e = estado(R, sec.id, u, c); const lbl = sec.simnao ? (e === 'OK' ? 'SIM' : 'NÃO') : (e === 'OK' ? 'OK' : e === 'NC' ? 'NÃO CONF.' : '—'); return `<button class="chip ${e}" data-sec="${sec.id}" data-u="${esc(u)}" data-c="${esc(c)}" ${travado ? 'disabled' : ''}><b>${lbl}</b>${esc(c)}</button>`; }).join('')}</div>
+    ${sec.comps.filter(c => estado(R, sec.id, u, c) === 'NC').map(c => `<label class="f" style="margin-top:6px">O que há de errado em “${esc(c)}”?<input data-obs="${esc(chave(sec.id, u, c))}" value="${esc(R.itens[chave(sec.id, u, c)]?.o || '')}"></label>`).join('')}</div>`).join('')}</div>`).join('')}
+  <div class="card" style="background:#fbfcfd"><h3>Pisos</h3>${PISO_AMB.map((a, i) => `<label class="f">${a}<select data-piso="${i}" ${travado ? 'disabled' : ''}>${PISO_TIPOS.map(t => `<option ${((R.pisos || [])[i] || PISO_PADRAO[i]) === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+  <label class="f">Observações gerais do campo<textarea id="obsg" ${travado ? 'disabled' : ''}>${esc(R.obs || '')}</textarea></label></div>
+
+  ${s.status === 'campo' ? `<div class="card"><h3>4. Terminar</h3>${faltam.length ? `<div class="aviso">Ainda faltam: ${faltam.map(x => esc(x.nome)).join('; ')}.</div>` : ''}${fila.length ? '<div class="aviso">Há fotos esperando sinal. Envie para conferência depois que elas subirem.</div>' : ''}
+    <button class="lj" id="env">Enviar para conferência</button></div>` : ''}`;
+
+  // ficha conferida
+  const desenhaFicha = () => { $('#fc').innerHTML = fichaEditor(F, 'fc'); ligarFicha($('#fc'), F, desenhaFicha); if (travado) $$('#fc input,#fc select,#fc textarea,#fc button').forEach(x => x.disabled = true); };
+  desenhaFicha();
+  if ($('#fcs')) $('#fcs').onclick = async () => { try { await salvarServico(s.id, { ficha_campo: F }); toast('Ficha salva'); render(); } catch (e) { erro(e); } };
+  // fotos
+  $$('input[type=file][data-item]').forEach(inp => inp.onchange = async () => { if (!inp.files.length) return; await receberFotos(s.id, inp.dataset.item, [...inp.files]); render(); });
+  $$('img[data-ver]').forEach(im => im.onclick = async () => { const u = await urlsAssinadas([im.dataset.ver]); window.open(u[im.dataset.ver], '_blank'); });
+  // checklist
+  $$('.chip[data-sec]').forEach(b => b.onclick = async () => {
+    const k = chave(b.dataset.sec, b.dataset.u, b.dataset.c); const sec = SECOES.find(x => x.id === b.dataset.sec);
+    const atual = R.itens[k]?.s || 'OK'; const prox = sec.simnao ? (atual === 'OK' ? 'NA' : 'OK') : ({ OK: 'NC', NC: 'NA', NA: 'OK' })[atual];
+    if (prox === 'OK') delete R.itens[k]; else R.itens[k] = Object.assign(R.itens[k] || {}, { s: prox });
+    await salvarR(); render();
+  });
+  $$('[data-obs]').forEach(i => i.onchange = async () => { R.itens[i.dataset.obs].o = i.value.trim(); await salvarR(); });
+  $$('[data-piso]').forEach(sel => sel.onchange = async () => { R.pisos = PISO_AMB.map((_, i) => ((R.pisos || [])[i] || PISO_PADRAO[i])); R.pisos[Number(sel.dataset.piso)] = sel.value; await salvarR(); });
+  if ($('#obsg')) $('#obsg').onchange = async () => { R.obs = $('#obsg').value; await salvarR(); };
+  if ($('#env')) $('#env').onclick = async () => {
+    if (faltam.length && !confirm(`Faltam ${faltam.length} foto(s) obrigatória(s). Enviar mesmo assim?`)) return;
+    try { const pd = (s.pendencias || []).map(x => Object.assign(x, { resolvida: true })); await salvarServico(s.id, { status: 'conferencia', ficha_campo: F, respostas: R, pendencias: pd }); toast('Enviado para o engenheiro'); render(); } catch (e) { erro(e); }
+  };
+}
+
+const DOC_TIPOS = [['estanqueidade', 'Laudo de estanqueidade'], ['art', 'ART'], ['certificado', 'Certificado de conformidade'], ['croqui', 'Croqui do posto'], ['ctf', 'CTF / AIDA'], ['outro', 'Outro documento']];
+async function abaDocs(s, arqs) {
+  const D = s.decisoes, el = $('#aba');
+  const docs = arqs.filter(a => a.tipo === 'documento' && a.item !== 'laudo_final');
+  const finais = arqs.filter(a => a.item === 'laudo_final');
+  el.innerHTML = `<div class="card"><h3>Dados do serviço</h3><div class="grid">
+    <label class="f">Data da vistoria<input type="date" data-sv="data_vistoria" value="${esc(s.data_vistoria || '')}"></label>
+    <label class="f">ART nº<input data-sv="art" value="${esc(s.art || '')}"></label>
+    <label class="f">Data da ART<input type="date" data-d="art_data" value="${esc(D.art_data || '')}"></label>
+    <label class="f">Ensaio de estanqueidade (ref.)<input data-d="ensaio_ref" value="${esc(D.ensaio_ref || '')}"></label>
+    <label class="f">Data do ensaio<input type="date" data-d="ensaio_data" value="${esc(D.ensaio_data || '')}"></label>
+    <label class="f">OS no ERP<input data-sv="os_erp" value="${esc(s.os_erp || '')}"></label>
+    <label class="f">Cidade da emissão<input data-sv="cidade_emissao" value="${esc(s.cidade_emissao || EMPRESA.cidade)}"></label>
+    <label class="f">Data da emissão<input type="date" data-sv="data_emissao" value="${esc(s.data_emissao || '')}"></label></div></div>
+  <div class="card"><h3>Documentos (PDF)</h3><p class="mt">Marque “anexar” nos que vão juntos no PDF final, na ordem dos números.</p>
+    ${docs.length ? `<table class="l"><tr><th>Documento</th><th>Anexar</th><th>Ordem</th><th></th></tr>${docs.map(a => `<tr><td>${esc((DOC_TIPOS.find(t => t[0] === a.item) || [, a.item])[1])}<div class="mt">${esc(a.nome_original || '')}</div></td>
+      <td><input type="checkbox" style="width:auto" data-anx="${a.id}" ${a.anexar ? 'checked' : ''}></td><td><input type="number" style="width:64px" data-ord="${a.id}" value="${a.ordem}"></td>
+      <td><button class="sec pq" data-abr="${esc(a.caminho)}">Abrir</button></td></tr>`).join('')}</table>` : '<p class="mt">Nenhum documento ainda.</p>'}
+    <div class="row" style="margin-top:10px"><select id="dt" style="width:auto">${DOC_TIPOS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+    <label class="btn">Enviar PDF<input type="file" id="df" accept="application/pdf" style="display:none"></label></div></div>
+  ${finais.length ? `<div class="card"><h3>Laudos finais gravados</h3>${finais.map(a => `<div class="row"><span style="flex:1">${esc(a.nome_original)}</span><button class="sec pq" data-abr="${esc(a.caminho)}">Abrir</button></div>`).join('')}</div>` : ''}`;
+  $$('[data-sv]').forEach(i => i.onchange = async () => { try { await salvarServico(s.id, { [i.dataset.sv]: i.value || null }); toast('Salvo'); } catch (e) { erro(e); } });
+  $$('[data-d]').forEach(i => i.onchange = async () => { D[i.dataset.d] = i.value; try { await salvarServico(s.id, { decisoes: D }); toast('Salvo'); } catch (e) { erro(e); } });
+  $$('[data-anx]').forEach(c => c.onchange = async () => { const { error } = await sb.from('laudo_arquivos').update({ anexar: c.checked }).eq('id', c.dataset.anx); if (error) erro(error); });
+  $$('[data-ord]').forEach(c => c.onchange = async () => { const { error } = await sb.from('laudo_arquivos').update({ ordem: Number(c.value) || 0 }).eq('id', c.dataset.ord); if (error) erro(error); });
+  $$('[data-abr]').forEach(b => b.onclick = async () => { const u = await urlsAssinadas([b.dataset.abr]); window.open(u[b.dataset.abr], '_blank'); });
+  $('#df').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const tipo = $('#dt').value;
+    const cam = `servicos/${s.id}/doc-${tipo}-${Date.now()}.pdf`;
+    toast('Enviando…'); const r = await sb.storage.from(BUCKET).upload(cam, f, { contentType: 'application/pdf' }); if (r.error) return erro(r.error);
+    const ordem = { estanqueidade: 1, certificado: 2, croqui: 3, ctf: 4, art: 5 }[tipo] || 9;
+    const r2 = await sb.from('laudo_arquivos').insert({ servico_id: s.id, tipo: 'documento', item: tipo, caminho: cam, nome_original: f.name, anexar: true, ordem }); if (r2.error) return erro(r2.error);
+    toast('Documento enviado'); render();
+  };
+}
+
+// ====== Conferência ======
+function diferencasFicha(a, b) {
+  const out = []; a = normFicha(a); b = normFicha(b);
+  for (const [k, def] of Object.entries(FICHA_COLS)) {
+    const id = k === 'tanques_fisicos' ? 'id' : 'n';
+    const ids = [...new Set([...a[k].map(x => String(x[id])), ...b[k].map(x => String(x[id]))])];
+    for (const i of ids) {
+      const x = a[k].find(r => String(r[id]) === i), y = b[k].find(r => String(r[id]) === i);
+      if (!x) { out.push(`${def.titulo} ${i}: novo no campo`); continue; }
+      if (!y) { out.push(`${def.titulo} ${i}: tirado no campo`); continue; }
+      for (const [c, t] of def.cols) if (String(x[c] ?? '').trim() !== String(y[c] ?? '').trim()) out.push(`${def.titulo} ${i}, ${t}: “${x[c] || '—'}” virou “${y[c] || '—'}”`);
+    }
+  }
+  return out;
+}
+function checagens(s, arqs) {
+  const F = s.ficha_campo, R = s.respostas, D = s.decisoes, c = [];
+  const fotos = arqs.filter(a => a.tipo === 'foto');
+  const falt = slotsFotos(F).filter(x => x.obr && !fotos.some(a => a.item === x.item));
+  if (falt.length) c.push({ g: 'alta', t: `Fotos que faltam: ${falt.map(x => x.nome).join('; ')}` });
+  const docs = arqs.filter(a => a.tipo === 'documento');
+  if (!docs.some(a => a.item === 'estanqueidade')) c.push({ g: 'alta', t: 'Falta o PDF do laudo de estanqueidade.' });
+  if (!docs.some(a => a.item === 'art')) c.push({ g: 'media', t: 'Falta o PDF da ART.' });
+  if (!s.art) c.push({ g: 'alta', t: 'Número da ART em branco.' });
+  if (!s.data_vistoria) c.push({ g: 'alta', t: 'Data da vistoria em branco.' });
+  if (!D.ensaio_ref) c.push({ g: 'media', t: 'Referência do ensaio de estanqueidade em branco.' });
+  if (!F.tanques.length) c.push({ g: 'alta', t: 'A ficha não tem compartimentos.' });
+  for (const t of F.tanques) if (!t.tanque_fisico || !F.tanques_fisicos.some(x => x.id === t.tanque_fisico)) c.push({ g: 'media', t: `Compartimento ${t.n} não está ligado a um tanque físico da ficha.` });
+  const nc = listaNC(R, F); if (nc.length) c.push({ g: 'alta', t: `${nc.length} item(ns) não conforme(s) no checklist. O laudo sai com conclusão de não conformidade até você decidir.` });
+  for (const x of nc) if (!x.obs) c.push({ g: 'media', t: `Sem explicação: ${x.sec.titulo}, ${rotuloUnidade(x.sec, x.u, F) || 'geral'}, ${x.c}.` });
+  return c;
+}
+let pollConf = null;
+async function abaConf(s, arqs) {
+  const el = $('#aba'), F = s.ficha_campo, D = s.decisoes;
+  let A = s.analise || null;
+  if (A?.status === 'rodando' && Date.now() - Date.parse(A.inicio) > 6 * 60000) A = Object.assign({}, A, { status: 'erro', erro: 'A conferência passou de 6 minutos e parou. Tente de novo; se repetir, mande menos fotos.' });
+  clearTimeout(pollConf);
+  const ck = checagens(s, arqs); const dif = diferencasFicha(s.posto.ficha, F);
+  const g = { alta: '🔴', media: '🟠', baixa: '⚪' };
+  const pode = podeAprovar();
+  el.innerHTML = `
+  <div class="card"><h3>Checagens automáticas</h3>${ck.length ? `<ul class="ck">${ck.map(x => `<li>${g[x.g]} ${esc(x.t)}</li>`).join('')}</ul>` : '<div class="okbox">Nada faltando.</div>'}</div>
+  <div class="card"><h3>Diferenças entre a ficha do posto e o campo</h3>${dif.length ? `<ul class="ck">${dif.map(x => `<li class="dif">${esc(x)}</li>`).join('')}</ul><p class="mt">Ao aprovar, a ficha do posto passa a ser a do campo.</p>` : '<p class="mt">Nenhuma diferença.</p>'}</div>
+  <div class="card"><h3>Conferência pelo Claude</h3><p class="mt">O Claude lê o ensaio, a ART e as fotos (plaquetas, sumps, fachada) e aponta o que não bate com a ficha. Custa perto de US$ 1 por vez.</p>
+    ${A?.status === 'rodando' ? `<div class="aviso">Conferindo… começou ${new Date(A.inicio).toLocaleTimeString('pt-BR')}. A tela atualiza sozinha.</div>` : ''}
+    ${A?.status === 'erro' ? `<div class="erro">Não deu certo: ${esc(A.erro)}</div>` : ''}
+    ${A?.status === 'ok' ? relatorioClaude(A) : ''}
+    <button id="cc" ${!pode || A?.status === 'rodando' ? 'disabled' : ''}>${A?.status === 'ok' ? 'Conferir de novo' : 'Conferir com o Claude'}</button></div>
+  <div class="card"><h3>Decisões do engenheiro</h3>
+    <label class="f">Objetivo (deixe em branco para usar o da ficha ou o padrão)<textarea data-dd="objetivo">${esc(D.objetivo || '')}</textarea></label>
+    <label class="f">Parágrafo extra na vistoria (opcional)<textarea data-dd="obs_vistoria">${esc(D.obs_vistoria || '')}</textarea></label>
+    <label class="f">Conclusão (deixe em branco para o texto automático)<textarea data-dd="conclusao" rows="5">${esc(D.conclusao || '')}</textarea></label>
+    <label class="f">Anexos listados no laudo, um por linha (em branco: lista automática dos PDFs marcados)<textarea data-dd="anexos_txt">${esc(D.anexos_txt || '')}</textarea></label>
+    ${pode ? '' : '<p class="mt">Só o engenheiro edita esta parte.</p>'}</div>
+  <div class="card"><h3>Devolver ou aprovar</h3>
+    <label class="f">O que o encarregado precisa refazer (um por linha)<textarea id="pdv"></textarea></label><br>
+    <div class="row"><button class="sec" id="dev" ${!pode || s.status !== 'conferencia' ? 'disabled' : ''}>Devolver para o campo</button>
+    <button class="ok" id="apr" ${!pode || !['conferencia', 'campo'].includes(s.status) ? 'disabled' : ''}>Aprovar laudo</button></div>
+    ${s.aprovado_em ? `<p class="mt">Aprovado em ${new Date(s.aprovado_em).toLocaleString('pt-BR')}.</p>` : ''}</div>`;
+  if (!pode) $$('[data-dd]').forEach(x => x.disabled = true);
+  $$('[data-dd]').forEach(i => i.onchange = async () => { D[i.dataset.dd] = i.value; try { await salvarServico(s.id, { decisoes: D }); toast('Salvo'); } catch (e) { erro(e); } });
+  $('#cc').onclick = async () => {
+    $('#cc').disabled = true; toast('Mandando para o Claude…');
+    const { data, error } = await sb.functions.invoke('laudos-conferir', { body: { servico_id: s.id } });
+    if (error) { let m = error.message; try { m = (await error.context.json()).erro || m; } catch (e) { } erro(m); }
+    else toast(data?.msg || 'Começou'); render();
+  };
+  $('#dev').onclick = async () => {
+    const it = $('#pdv').value.split('\n').map(x => x.trim()).filter(Boolean); if (!it.length) return toast('Escreva o que precisa refazer');
+    try { await salvarServico(s.id, { status: 'campo', pendencias: [...(s.pendencias || []), ...it.map(t => ({ texto: t, resolvida: false, em: new Date().toISOString() }))] }); toast('Devolvido'); render(); } catch (e) { erro(e); }
+  };
+  $('#apr').onclick = async () => {
+    const altas = ck.filter(x => x.g === 'alta').length;
+    if (!confirm(altas ? `Ainda há ${altas} pendência(s) importante(s). Aprovar mesmo assim?` : 'Aprovar este laudo? A ficha do posto será atualizada com a do campo.')) return;
+    try {
+      const r1 = await sb.from('laudo_postos').update({ ficha: F }).eq('id', s.posto_id); if (r1.error) throw r1.error;
+      await salvarServico(s.id, { status: 'aprovado', data_emissao: s.data_emissao || hoje() }); toast('Aprovado'); location.hash = `#/servico/${s.id}/laudo`;
+    } catch (e) { erro(e); }
+  };
+  if (A?.status === 'rodando') pollConf = setTimeout(() => { if (location.hash.endsWith('/conferencia')) render(); }, 10000);
+}
+function relatorioClaude(A) {
+  const r = A.resultado || {}; const L = (t, a, f) => a?.length ? `<p style="margin:10px 0 4px"><b>${t}</b></p><ul class="ck">${a.map(f).join('')}</ul>` : '';
+  return `<div class="okbox"><b>Resumo:</b> ${esc(r.resumo || '')}<div class="mt">Conferido em ${new Date(A.fim).toLocaleString('pt-BR')}</div></div>
+   ${L('O que não bate', r.divergencias, d => `<li>${({ alta: '🔴', media: '🟠', baixa: '⚪' })[d.gravidade] || ''} <b>${esc(d.item)}</b>: ficha diz “${esc(d.ficha)}”, documento ou foto mostra “${esc(d.encontrado)}” <span class="mt">(${esc(d.fonte)})</span></li>`)}
+   ${L('Fotos com problema', r.fotos, f => `<li><b>${esc(f.item)}</b>: ${esc(f.problema)}</li>`)}
+   ${L('Pontos para o engenheiro decidir', r.conferir, x => `<li>${esc(x)}</li>`)}
+   ${r.dados_lidos ? `<details><summary class="mt" style="cursor:pointer">Dados lidos nos documentos</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.dados_lidos, null, 2))}</pre></details>` : ''}`;
+}
+
+// ====== Laudo ======
+const OBJ_PADRAO = classe => `Atender as condicionantes da licença ambiental.\nAs quais solicitaram:\n• Laudo de conformidade e integridade quanto à fabricação, montagem e comissionamento dos equipamentos e sistemas de armazenamento subterrâneo de combustíveis (SASC), de acordo com a Classe ${classe}, conforme a ABNT NBR 13786.\n• Laudo de estanqueidade de todo o SASC, conforme a ABNT NBR 16795:2019.\nTodos os laudos feitos por profissionais capacitados e empresa credenciada no INMETRO, devidamente acompanhados da ART.`;
+const REFERENCIAS = [
+  'NBR 13781 – Posto de serviço – Manuseio e instalação de tanque subterrâneo de combustível.',
+  'NBR 13783 – Posto de serviço – Instalação de sistema de armazenamento subterrâneo de combustível – SASC.',
+  'NBR 13784 – Posto de serviço – Detecção de vazamento em posto de serviço.',
+  'NBR 13786 – Posto de serviço – Seleção de equipamentos e sistemas para instalações subterrâneas de combustíveis.',
+  'NBR 13787 – Armazenamento de líquidos inflamáveis e combustíveis – Procedimento de controle de estoques dos sistemas de armazenamento de combustíveis.',
+  'NBR 14605-2 – Armazenamento de líquidos inflamáveis e combustíveis – Sistema de drenagem oleosa. Parte 2: Projeto, determinação da vazão, instalação, operação e manutenção para posto revendedor veicular.',
+  'NBR 14606 – Armazenamento de líquidos inflamáveis e combustíveis – Entrada em espaço confinado em tanque subterrâneo e em tanques de superfície.',
+  'NBR 14639 – Posto de serviço – Instalações elétricas.',
+  'NBR 14722 – Posto de serviço – Tubulação não metálica.',
+  'NBR 15138 – Armazenamento de líquidos inflamáveis e combustíveis – Dispositivo para descarga selada.',
+  'NBR 15139 – Armazenamento de líquidos inflamáveis e combustíveis – Válvulas de retenção instaladas em linha de sucção.',
+  'NBR 15594-1 – Armazenamento de líquidos inflamáveis e combustíveis – Posto revendedor de combustível veicular. Parte 1: Procedimentos de operação.',
+  'NBR 15594-3 – Armazenamento de líquidos inflamáveis e combustíveis – Posto revendedor de combustível veicular. Parte 3: Procedimentos de manutenção.',
+  'NBR 16795:2019 – Armazenamento de líquidos inflamáveis e combustíveis – Ensaio de estanqueidade em sistemas de armazenamento subterrâneo de combustíveis (SASC).',
+  'Resolução CONAMA nº 273/2000 – Licenciamento ambiental de postos revendedores, de abastecimento, instalações de sistemas retalhistas e postos flutuantes de combustíveis.',
+  'Portaria MDIC nº 716/2025 – Requisitos de avaliação da conformidade para serviços em SASC (substitui a Portaria Inmetro nº 259/2008).'
+];
+const minus = s => String(s || '').toLowerCase().replace(/\bs[- ]?(\d+)/g, 'S$1');
+const juntaE = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : (a[0] || '');
+function textoVistoria(p, F) {
+  const nT = F.tanques_fisicos.length || F.tanques.length, nC = F.tanques.length;
+  const plenos = F.tanques_fisicos.filter(tf => F.tanques.filter(t => t.tanque_fisico === tf.id).length <= 1);
+  const mesmaCap = plenos.length > 1 && plenos.length === F.tanques_fisicos.length && plenos.every(x => String(x.capacidade_l) === String(plenos[0].capacidade_l));
+  let linhas;
+  if (mesmaCap) {
+    const prods = plenos.map(tf => minus((F.tanques.find(t => t.tanque_fisico === tf.id) || {}).produto));
+    linhas = [`${pad2(plenos.length)} tanques plenos de ${milhar(plenos[0].capacidade_l)} Lts, com armazenamento total de ${milhar(plenos.length * Number(String(plenos[0].capacidade_l).replace(/\D/g, '')))} Lts, onde é armazenado ${juntaE(prods)}, respectivamente.`];
+  } else linhas = F.tanques_fisicos.map(tf => {
+    const cs = F.tanques.filter(t => t.tanque_fisico === tf.id);
+    const tipo = cs.length <= 1 ? 'pleno' : (tf.tipo && tf.tipo !== 'pleno' ? tf.tipo : 'bipartido').replace('bipartido', 'bi-partido').replace('tripartido', 'tri-partido');
+    return `01 tanque ${tipo} de ${milhar(tf.capacidade_l)} Lts${tipo !== 'pleno' && tf.divisao ? `, com divisão (${tf.divisao})` : ''}, onde é armazenado ${juntaE(cs.map(c => minus(c.produto)))}${cs.length > 1 ? ' respectivamente' : ''}.`;
+  });
+  return `<p>${esc(p.razao_social)} possui em suas instalações ${pad2(nT)} tanques de combustíveis, sendo:</p>${linhas.map(l => `<p style="margin-left:8mm">${esc(l)}</p>`).join('')}
+   <p>Totalizando ${pad2(nT)} tanques com ${pad2(nC)} compartimentos, todos eles ${F.parede_dupla ? 'parede dupla ' : ''}conforme a NORMA ABNT 13312/12785${F.monitoramento_eletronico ? ' e contam com sistema eletrônico de monitoramento intersticial' : ''}.</p>`;
+}
+function celula(R, sec, u, c) { const e = estado(R, sec, u, c); return e === 'OK' ? 'OK' : e === 'NA' ? '-' : '<span class="ncf">NC</span>'; }
+function condicao(R, sec, u, comps) { return comps.some(c => estado(R, sec, u, c) === 'NC') ? '<span class="ncf">NÃO CONFORME</span>' : 'CONFORME'; }
+function grade(itens, U) {
+  return `<div class="fotos">${itens.map(([item, leg]) => { const a = U.foto(item); return `<figure>${a ? `<img src="${esc(a)}" alt="">` : `<div class="faltafoto">sem foto</div>`}<figcaption>${esc(leg)}</figcaption></figure>`; }).join('')}</div>`;
+}
+function montarLaudo(s, arqs, urls) {
+  const p = s.posto, F = s.ficha_campo, R = s.respostas, D = s.decisoes;
+  const U = { foto: item => { const a = fotoUsada(arqs, item, D); return a ? urls[a.caminho] : null; } };
+  const sec = id => SECOES.find(x => x.id === id);
+  const T = F.tanques, B = F.bombas, FI = F.filtros, nb = B.length;
+  const tf = id => F.tanques_fisicos.find(x => x.id === id) || {};
+  const nc = listaNC(R, F);
+  const cab = `<img src="logo.png" alt=""><div class="ct">LAUDO DE CONFORMIDADE DO SISTEMA DE ARMAZENAMENTO SUBTERRÂNEO DE COMBUSTÍVEIS – SASC (CLASSE ${esc(F.classe || '3')})<br>${esc(up(p.razao_social))}</div>`;
+  const rod = `<b>${EMPRESA.nome}</b><br>${EMPRESA.endereco}<br>CNPJ: ${EMPRESA.cnpj}<br>Tel: ${EMPRESA.tel}`;
+  const objetivo = (D.objetivo || F.objetivo || OBJ_PADRAO(F.classe || '3')).split('\n').filter(x => x.trim()).map(l => `<p${/^[•-]/.test(l.trim()) ? ' style="margin-left:6mm"' : ''}>${esc(l)}</p>`).join('');
+  let n = 0; const H = t => `<h4>${++n}. ${t}</h4>`;
+  const sumpC = sec('sump').comps, descC = sec('descarga').comps, respC = sec('respiro').comps, linC = sec('linha').comps, bC = sec('bomba').comps;
+  const temAntiTransb = T.some(t => estado(R, 'descarga', t.n, descC[0]) !== 'NA');
+  const temEsfera = T.some(t => estado(R, 'respiro', t.n, respC[3]) !== 'NA');
+  const descCols = descC.filter((c, i) => i > 0 || temAntiTransb), respCols = respC.filter((c, i) => i < 3 || temEsfera);
+  const lista3 = (id, cab1, cab2) => `<table class="t"><tr><th>${cab1}</th><th>${cab2}</th></tr>${sec(id).comps.map(c => `<tr><td class="e">${esc(c)}</td><td>${estado(R, id, '0', c) === 'OK' ? 'Ok' : estado(R, id, '0', c) === 'NA' ? '-' : '<span class="ncf">Não conforme</span>'}</td></tr>`).join('')}</table>`;
+  const metodoVaz = [['Detecção', 'Controle de estoque', 'Diária'], ['', 'Ensaio de estanqueidade', 'Anual'], ['Válvula de retenção na linha de sucção', 'Check válvula', '-'], ['Monitoramento intersticial e em câmaras de contenção', F.monitoramento_eletronico ? 'Sistema eletrônico de monitoramento ambiental' : 'Inspeção visual', '-'], ['Monitoramento tubulação secundária', 'Monitorado pelo teste de estanqueidade', '-']];
+  const pisos = PISO_AMB.map((a, i) => (R.pisos || [])[i] || PISO_PADRAO[i]);
+  const anexos = (D.anexos_txt ? D.anexos_txt.split('\n').map(x => x.trim()).filter(Boolean) : arqs.filter(a => a.tipo === 'documento' && a.anexar && a.item !== 'laudo_final').map(a => {
+    const nome = (DOC_TIPOS.find(t => t[0] === a.item) || [, 'Documento'])[1];
+    if (a.item === 'estanqueidade' && D.ensaio_ref) return `Laudo de ensaio de estanqueidade ref. ${D.ensaio_ref}${D.ensaio_data ? ', de ' + dataBR(D.ensaio_data) : ''}.`;
+    if (a.item === 'art' && s.art) return `ART nº ${s.art}.`; return nome + '.';
+  }));
+  const conclusao = D.conclusao ? D.conclusao.split('\n').filter(x => x.trim()).map(l => `<p>${esc(l)}</p>`).join('') : nc.length
+    ? `<p>Após inspeção realizada, constataram-se as seguintes não conformidades no Sistema de Armazenamento Subterrâneo de Combustíveis (SASC):</p>${nc.map(x => `<p style="margin-left:6mm">• ${esc(x.sec.titulo)}${x.sec.por ? ' – ' + esc(rotuloUnidade(x.sec, x.u, F)) : ''}: ${esc(x.c)}${x.obs ? ' (' + esc(x.obs) + ')' : ''}.</p>`).join('')}<p>Os itens acima devem ser corrigidos para que o SASC atenda integralmente às normas técnicas aplicáveis e à Portaria MDIC nº 716/2025.</p>`
+    : `<p>Após inspeção realizada, constatou-se que, em conformidade com a classificação ambiental Classe ${esc(F.classe || '3')} do empreendimento, o Sistema de Armazenamento Subterrâneo de Combustíveis (SASC) atende aos requisitos das normas técnicas aplicáveis e da Portaria MDIC nº 716/2025, encontrando-se todos os seus equipamentos e componentes devidamente instalados, íntegros e em condições adequadas de funcionamento e operação, tendo o sistema sido ensaiado conforme a ABNT NBR 16795:2019.</p>`;
+
+  const corpo = `
+  <table class="id">
+    <tr><td class="r">CNPJ:</td><td>${esc(p.cnpj || '')}</td><td class="r">ART:</td><td>${esc(s.art || '')}</td></tr>
+    <tr><td class="r">RAZÃO SOCIAL:</td><td colspan="3">${esc(p.razao_social)}</td></tr>
+    <tr><td class="r">LOGRADOURO:</td><td colspan="3">${esc(p.logradouro || '')}</td></tr>
+    <tr><td class="r">N°:</td><td>${esc(p.numero || '')}</td><td class="r">BAIRRO:</td><td>${esc(p.bairro || '')}</td></tr>
+    <tr><td class="r">MUNICÍPIO:</td><td>${esc(p.municipio || '')}</td><td class="r">UF:</td><td>${esc(p.uf || '')}</td></tr>
+    <tr><td class="r">CEP:</td><td colspan="3">${esc(p.cep || '')}</td></tr>
+    <tr><td class="r">MOTIVO/ ASSUNTO:</td><td colspan="3">${esc(F.motivo || '')}</td></tr>
+  </table>
+  ${H('OBJETIVO')}${objetivo}
+  <div class="capa">${U.foto('fachada') ? `<img src="${esc(U.foto('fachada'))}" alt="">` : '<div class="faltafoto" style="height:110mm">FALTA A FOTO DA FACHADA</div>'}</div>
+  ${H('VISTORIA')}${textoVistoria(p, F)}${D.obs_vistoria ? D.obs_vistoria.split('\n').filter(x => x.trim()).map(l => `<p>${esc(l)}</p>`).join('') : ''}
+  <h5>${n}.1 Tanques</h5>
+  <table class="t"><tr><th>N° TANQUE / COMPARTIMENTO</th><th>COMBUSTÍVEL</th><th>VOLUME (LITROS)</th><th>ANO FABRICAÇÃO</th><th>TESTE ESTANQUEIDADE</th><th>VAZAMENTO</th><th>EM FUNCIONAMENTO</th></tr>
+   ${T.map(t => `<tr><td>${pad2(t.n)}</td><td>${esc(up(t.produto))}</td><td>${esc(String(t.capacidade_l || '').replace(/\D/g, ''))}</td><td>${esc(tf(t.tanque_fisico).ano || 'NI')}</td><td>${estado(R, 'vazamento', '0', 'Ensaio de estanqueidade') === 'NC' ? '<span class="ncf">NÃO OK</span>' : 'OK'}</td><td>NÃO</td><td>SIM</td></tr>`).join('')}</table>
+  <p>Foi testado todo o conjunto de tanques e tubulações, concluindo que todo o sistema subterrâneo e térreo de abastecimento no posto de serviço está estanque, sendo assim garantimos a integridade de todo o sistema de abastecimento e equipamentos instalados.</p>
+  <p>Todo procedimento feito no ensaio de estanqueidade do sistema${D.ensaio_data ? `, realizado em ${dataBR(D.ensaio_data)},` : ''} foi executado conforme a ABNT NBR 16795:2019.</p>
+  <p>Obs: O laudo de estanqueidade com as informações completas dos tanques, linhas e equipamentos usados no teste se encontra no anexo 1${D.ensaio_ref ? ` (Laudo de Ensaio de Estanqueidade Ref. ${esc(D.ensaio_ref)}${D.ensaio_data ? ', de ' + dataBR(D.ensaio_data) : ''})` : ''}.</p>
+  <h5>${n}.2 Situação dos elementos constantes no sump do tanque</h5>
+  <table class="t"><tr><th rowspan="2">N° TANQUE</th><th rowspan="2">FOTO</th><th colspan="2">TUBOS</th><th colspan="2">SUMP</th><th colspan="4">TANQUE</th><th colspan="3">OUTROS ELEMENTOS</th><th rowspan="2">CONDIÇÃO</th></tr>
+   <tr><th>PEAD</th><th>FLEXÍVEL</th><th>CAIXA DE SUMP</th><th>ANEL DE VEDAÇÃO</th><th>TAMPA DE VEDAÇÃO</th><th>ANEL DE VEDAÇÃO</th><th>PARAFUSOS</th><th>PAREDE</th><th>FLANGE DE VEDAÇÃO</th><th>LUVA DE CONEXÃO</th><th>CONEXÕES METÁLICAS</th></tr>
+   ${T.map((t, i) => `<tr><td>${pad2(t.n)}</td><td>${pad2(i + 1)}</td>${sumpC.map(c => `<td>${celula(R, 'sump', t.n, c)}</td>`).join('')}<td>${condicao(R, 'sump', t.n, sumpC)}</td></tr>`).join('')}</table>
+  ${grade(T.map((t, i) => [`tanque:${t.n}:sump`, `FOTO ${pad2(i + 1)}`]), U)}
+  <h5>${n}.3 Descarga / monitoramento / válvula antitransbordamento</h5>
+  <table class="t"><tr><th>N° TANQUE</th><th>FOTO</th>${descCols.map(c => `<th>${esc(up(c))}</th>`).join('')}<th>CONDIÇÃO</th></tr>
+   ${T.map((t, i) => `<tr><td>${pad2(t.n)}</td><td>${pad2(i + 1)}</td>${descCols.map(c => `<td>${celula(R, 'descarga', t.n, c)}</td>`).join('')}<td>${condicao(R, 'descarga', t.n, descC)}</td></tr>`).join('')}</table>
+  ${grade(T.map((t, i) => [`tanque:${t.n}:descarga`, `FOTO ${pad2(i + 1)}`]), U)}
+  <h5>${n}.4 Identificação dos tanques</h5>
+  <table class="t"><tr><th>N°</th><th>FABRICANTE</th><th>MODELO</th><th>N° SÉRIE</th><th>CAPACIDADE</th><th>SÍMBOLO</th><th>DESCRIÇÃO</th></tr>
+   ${F.tanques_fisicos.map((x, i) => { const cs = T.filter(t => t.tanque_fisico === x.id); return `<tr><td>${pad2(i + 1)}</td><td>${esc(up(x.fabricante || 'NI'))}</td><td>${esc(up(x.modelo || ''))}${x.divisao && cs.length > 1 ? '<br>' + esc(x.divisao) : ''}</td><td>${esc(x.serie || 'NI')}</td><td>${x.capacidade_l ? Math.round(Number(String(x.capacidade_l).replace(/\D/g, '')) / 1000) + ' M³' : ''}</td><td>${cs.map(c => esc(up(c.sigla))).join('<br>')}</td><td>${cs.map(c => esc(up(c.produto))).join('<br>')}</td></tr>`; }).join('')}</table>
+  ${F.tanques_fisicos.some(x => U.foto(`tanque_fisico:${x.id}:plaqueta`)) ? grade(F.tanques_fisicos.filter(x => U.foto(`tanque_fisico:${x.id}:plaqueta`)).map(x => [`tanque_fisico:${x.id}:plaqueta`, `PLAQUETA TANQUE ${pad2(F.tanques_fisicos.indexOf(x) + 1)}`]), U) : ''}
+  <h5>${n}.5 Elementos do sistema de respiro</h5>
+  <table class="t"><tr><th>N° TANQUE</th>${respCols.map(c => `<th>${esc(up(c))}</th>`).join('')}<th>CONDIÇÃO</th></tr>
+   ${T.map(t => `<tr><td>${pad2(t.n)}</td>${respCols.map(c => `<td>${celula(R, 'respiro', t.n, c)}</td>`).join('')}<td>${condicao(R, 'respiro', t.n, respC)}</td></tr>`).join('')}</table>
+  ${H('BOMBAS / LINHAS')}
+  <h5>${n}.1 Integridade do sistema de distribuição de combustíveis</h5>
+  <table class="t"><tr><th>N° BOMBA</th>${linC.map(c => `<th>${esc(up(c))}</th>`).join('')}<th>CONDIÇÃO</th></tr>
+   ${B.map(b => `<tr><td>${pad2(b.n)}</td>${linC.map(c => `<td>${celula(R, 'linha', b.n, c)}</td>`).join('')}<td>${condicao(R, 'linha', b.n, linC)}</td></tr>`).join('')}</table>
+  <h5>${n}.2 Integridade do conjunto de equipamentos da bomba de combustível</h5>
+  <table class="t"><tr><th rowspan="2">N° BOMBA</th><th rowspan="2">FOTO</th><th rowspan="2">TUBO FLEXÍVEL</th><th colspan="2">VÁLVULAS</th><th rowspan="2">MOTOR (BOMBA)</th><th colspan="3">MANGUEIRA</th><th colspan="3">BICOS</th><th rowspan="2">CONDIÇÃO</th></tr>
+   <tr><th>CHECK</th><th>ANTITRANSB.</th><th>CONEXÕES COM A BOMBA</th><th>TUBO DA MANGUEIRA</th><th>CONEXÕES COM O BICO</th><th>GATILHOS</th><th>PROTEÇÃO EXTERNA</th><th>BICO METÁLICO</th></tr>
+   ${B.map((b, i) => `<tr><td>${pad2(b.n)}</td><td>${pad2(i + 1)}/${pad2(i + 1 + nb)}</td>${bC.map(c => `<td>${celula(R, 'bomba', b.n, c)}</td>`).join('')}<td>${condicao(R, 'bomba', b.n, bC)}</td></tr>`).join('')}</table>
+  ${grade([...B.map((b, i) => [`bomba:${b.n}:frente`, `FOTO ${pad2(i + 1)}`]), ...B.map((b, i) => [`bomba:${b.n}:interior`, `FOTO ${pad2(i + 1 + nb)}`])], U)}
+  <h5>${n}.3 Identificação das bombas</h5>
+  <table class="t"><tr><th>N° BOMBA</th><th>FOTO</th><th>FABRICANTE</th><th>MODELO</th><th>N° DE SÉRIE</th><th>ANO</th><th>PRODUTO / BICOS</th></tr>
+   ${B.map((b, i) => `<tr><td>${pad2(b.n)}</td><td>${pad2(i + 1 + 2 * nb)}</td><td>${esc(up(b.fabricante || 'NI'))}</td><td>${esc(up(b.modelo || ''))}</td><td>${esc(b.serie || 'NI')}</td><td>${esc(b.ano || 'NI')}</td><td>${esc(up(b.produtos || ''))}${b.bicos ? ' / ' + esc(b.bicos) : ''}</td></tr>`).join('')}</table>
+  ${grade(B.map((b, i) => [`bomba:${b.n}:plaqueta`, `FOTO ${pad2(i + 1 + 2 * nb)}`]), U)}
+  <h5>${n}.4 Linhas de abastecimento / filtros</h5>
+  <table class="t"><tr><th>N° COMPARTIMENTO</th><th>PRODUTO</th><th>LINHA</th><th>FILTRO</th><th>BOMBA</th><th>BICO</th><th>CONDIÇÃO</th></tr>
+   ${T.map(t => `<tr><td>${pad2(t.n)}</td><td>${esc(up(t.produto))}</td><td>${celula(R, 'linhacomb', t.n, 'Linha')}</td><td>${esc(t.filtro ? pad2(t.filtro) : '-')}</td><td>${esc(t.bombas || '')}</td><td>${esc(t.bicos || '')}</td><td>${condicao(R, 'linhacomb', t.n, ['Linha'])}</td></tr>`).join('')}</table>
+  ${FI.length ? `<table class="t" style="margin-top:8px"><tr><th colspan="7">IDENTIFICAÇÃO FILTROS</th></tr><tr><th>N° FILTRO</th><th>FOTO</th><th>FABRICANTE</th><th>MODELO</th><th>N° DE SÉRIE</th><th>SÍMBOLO</th><th>DESCRIÇÃO</th></tr>
+   ${FI.map((f, i) => `<tr><td>${pad2(f.n)}</td><td>${pad2(i + 1)}</td><td>${esc(up(f.fabricante || 'NI'))}</td><td>${esc(up(f.modelo || ''))}</td><td>${esc(f.serie || 'NI')}</td><td>${esc(up(f.produto || ''))}</td><td>CONFORME</td></tr>`).join('')}</table>
+   ${grade(FI.map((f, i) => [`filtro:${f.n}:foto`, `FOTO ${pad2(i + 1)}`]), U)}` : ''}
+  <div class="blk">${H('CÂMARAS DE CONTENÇÃO')}${lista3('camaras', 'Câmara de contenção', 'Situação')}</div>
+  <div class="blk">${H('PROTEÇÃO CONTRA VAZAMENTOS')}<table class="t"><tr><th>Técnicas</th><th>Método</th><th>Periodicidade</th><th>Funcionamento</th></tr>
+   ${metodoVaz.map((m, i) => { const c = sec('vazamento').comps[i]; const e = estado(R, 'vazamento', '0', c); return `<tr><td class="e">${esc(m[0])}</td><td class="e">${esc(m[1])}</td><td>${m[2]}</td><td>${e === 'OK' ? 'Ok' : e === 'NA' ? '-' : '<span class="ncf">Não conforme</span>'}</td></tr>`; }).join('')}</table></div>
+  <div class="blk">${H('PROTEÇÃO CONTRA DERRAME')}${lista3('derrame', 'Método', 'Situação')}</div>
+  <div class="blk">${H('PROTEÇÃO CONTRA TRANSBORDAMENTO')}${lista3('transbordamento', 'Método', 'Situação')}</div>
+  <div class="blk">${H('PISOS')}<table class="t"><tr><th rowspan="2">AMBIENTE</th><th colspan="${PISO_TIPOS.length}">TIPO DE PISO</th><th rowspan="2">SITUAÇÃO</th></tr><tr>${PISO_TIPOS.map(t => `<th>${t}</th>`).join('')}</tr>
+   ${PISO_AMB.map((a, i) => `<tr><td class="e">${a}</td>${PISO_TIPOS.map(t => `<td>${pisos[i] === t ? 'X' : ''}</td>`).join('')}<td>CONFORME</td></tr>`).join('')}</table></div>
+  <div class="blk">${H('SISTEMA DE ESCOAMENTO / CSAO')}<p>A CSAO (caixa separadora de água e óleo) é item obrigatório para captar toda a água das canaletas no entorno da área de abastecimento.</p>
+   <table class="t">${sec('escoamento').comps.map(c => `<tr><td class="e">${up(c)}</td><td>${estado(R, 'escoamento', '0', c) === 'NC' ? '<span class="ncf">NÃO CONFORME</span>' : estado(R, 'escoamento', '0', c) === 'NA' ? '-' : 'CONFORME'}</td></tr>`).join('')}</table></div>
+  <div class="blk">${H('EQUIPAMENTOS E SISTEMA DE MONITORAMENTO')}<table class="t"><tr><th>EQUIPAMENTOS</th><th>SIM</th><th>NÃO</th><th>OBSERVAÇÃO</th></tr>
+   ${sec('equip').comps.map(c => { const e = estado(R, 'equip', '0', c); const o = R.itens[chave('equip', '0', c)]?.o; return `<tr><td class="e">${esc(c)}</td><td>${e === 'OK' ? 'X' : ''}</td><td>${e !== 'OK' ? 'X' : ''}</td><td>${esc(o || '-')}</td></tr>`; }).join('')}</table></div>
+  <div class="blk">${H('CONCLUSÃO')}${conclusao}
+   <p>Data da vistoria: ${dataBR(s.data_vistoria)}.${D.ensaio_data ? ` Ensaio de estanqueidade: ${dataBR(D.ensaio_data)}.` : ''}</p>
+   ${s.art ? `<p>ART nº ${esc(s.art)}${D.art_data ? `, de ${dataBR(D.art_data)}` : ''}.</p>` : ''}
+   <div class="ass"><p>${esc(s.cidade_emissao || EMPRESA.cidade)}, ${dataExtenso(s.data_emissao)}.</p><br><br>
+   <p>_____________________________________________</p><p><b>${EMPRESA.resp}</b></p><p>${EMPRESA.titulo}</p><p>${EMPRESA.nomeAss}</p></div></div>
+  ${H('REFERÊNCIAS NORMATIVAS')}${REFERENCIAS.map(r => `<p>${esc(r)}</p>`).join('')}
+  ${H('ANEXOS')}${anexos.length ? anexos.map(a => `<p>Anexo – ${esc(a.replace(/^Anexo\s*[–-]\s*/i, ''))}</p>`).join('') : '<p>Anexo – Laudo de ensaio de estanqueidade.</p><p>Anexo – ART.</p>'}`;
+
+  return `<div class="laudo" id="laudo">
+    <div class="prt-cab cab">${cab}</div><div class="prt-rod rod">${rod}</div>
+    <div class="cab">${cab}</div>
+    <table class="moldura"><thead><tr><td><div class="sp-top"></div></td></tr></thead><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot>
+    <tbody><tr><td><div class="pg">${corpo}</div></td></tr></tbody></table>
+    <div class="rod">${rod}</div></div>`;
+}
+let pdfLibCarregado = null;
+function carregarPdfLib() {
+  return pdfLibCarregado ||= new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'; sc.integrity = 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI'; sc.crossOrigin = 'anonymous'; sc.onload = () => ok(window.PDFLib); sc.onerror = () => { pdfLibCarregado = null; no(new Error('Não carregou o juntador de PDF')); }; document.head.appendChild(sc); });
+}
+async function abaLaudo(s, arqs) {
+  const el = $('#aba');
+  const usadas = new Set(); for (const sl of slotsFotos(s.ficha_campo)) { const a = fotoUsada(arqs, sl.item, s.decisoes); if (a) usadas.add(a.caminho); }
+  const urls = await urlsAssinadas([...usadas]);
+  const pode = podeAprovar(); const pronto = ['aprovado', 'emitido'].includes(s.status);
+  const nome = `Laudo de Integridade - ${s.posto.nome_curto || s.posto.razao_social} ${(s.data_vistoria || hoje()).slice(0, 4)}`;
+  el.innerHTML = `<div class="card noprint"><h3>Laudo</h3>
+    ${pronto ? '' : '<div class="aviso">Prévia. O laudo só deve sair depois de aprovado na Conferência.</div>'}
+    <ol class="mt" style="margin:0 0 10px;padding-left:18px"><li>Toque em <b>Imprimir / salvar PDF</b> e escolha “Salvar como PDF”, papel A4, sem margens e com gráficos de fundo.</li>
+    <li>Toque em <b>Juntar anexos</b>, escolha o PDF que você acabou de salvar e o app devolve o laudo com os anexos marcados, já guardado no serviço.</li></ol>
+    <div class="row"><button id="imp">Imprimir / salvar PDF</button><label class="btn sec">Juntar anexos<input type="file" id="jun" accept="application/pdf" style="display:none"></label>
+    ${s.status === 'aprovado' && pode ? '<button class="ok" id="emi">Marcar como emitido</button>' : ''}</div></div>
+    <div class="laudo-wrap">${montarLaudo(s, arqs, urls)}</div>`;
+  document.title = nome;
+  $('#imp').onclick = async () => {
+    const imgs = $$('#laudo img'); await Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; })));
+    document.body.classList.add('imprimindo'); window.print(); setTimeout(() => document.body.classList.remove('imprimindo'), 500);
+  };
+  $('#jun').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      toast('Juntando…', 8000); const { PDFDocument } = await carregarPdfLib();
+      const saida = await PDFDocument.load(await f.arrayBuffer());
+      const anx = arqs.filter(a => a.tipo === 'documento' && a.anexar && a.item !== 'laudo_final').sort((a, b) => a.ordem - b.ordem);
+      for (const a of anx) {
+        const { data, error } = await sb.storage.from(BUCKET).download(a.caminho); if (error) throw error;
+        const doc = await PDFDocument.load(await data.arrayBuffer(), { ignoreEncryption: true });
+        (await saida.copyPages(doc, doc.getPageIndices())).forEach(pg => saida.addPage(pg));
+      }
+      const bytes = await saida.save(); const blob = new Blob([bytes], { type: 'application/pdf' });
+      const nomeF = `${nome} + Anexos.pdf`; const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = nomeF; link.click();
+      const cam = `servicos/${s.id}/laudo-final-${Date.now()}.pdf`;
+      const r = await sb.storage.from(BUCKET).upload(cam, blob, { contentType: 'application/pdf' });
+      if (!r.error) await sb.from('laudo_arquivos').insert({ servico_id: s.id, tipo: 'documento', item: 'laudo_final', caminho: cam, nome_original: nomeF, anexar: false, ordem: 99 });
+      toast(`Pronto: ${anx.length} anexo(s) juntados e o PDF ficou guardado no serviço`, 5000);
+    } catch (err) { erro(err); }
+  };
+  if ($('#emi')) $('#emi').onclick = async () => { if (!confirm('Marcar como emitido?')) return; try { await salvarServico(s.id, { status: 'emitido', data_emissao: s.data_emissao || hoje() }); toast('Emitido'); render(); } catch (e) { erro(e); } };
+}
+
+// ====== Início ======
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { EU = null; } });
+iniciar();
+</script>
+</body>
+</html>
