@@ -101,7 +101,11 @@ ul.ck{margin:0;padding-left:18px}ul.ck li{margin:3px 0}
 .laudo .faltafoto{border:1px dashed #c00;color:#c00;height:52mm;display:flex;align-items:center;justify-content:center;font-size:9pt}
 .laudo .blk{break-inside:avoid}
 .laudo-wrap{background:#888;padding:14px 0;border-radius:8px}
-.prt-cab,.prt-rod{display:none}
+.laudo .prt-cab,.laudo .prt-rod{display:none}
+.laudo table.moldura{table-layout:fixed}
+.laudo table.t{table-layout:fixed}
+.laudo table.t td,.laudo table.t th{word-break:break-word;overflow-wrap:anywhere}
+.laudo table.t th{font-size:6.8pt;line-height:1.15}
 
 @page{size:A4;margin:0}
 @media print{
@@ -111,8 +115,8 @@ ul.ck{margin:0;padding-left:18px}ul.ck li{margin:3px 0}
   body.imprimindo .laudo-wrap{background:none;padding:0}
   body.imprimindo .laudo{width:auto;margin:0}
   body.imprimindo .laudo>.cab,body.imprimindo .laudo>.rod{display:none}
-  body.imprimindo .prt-cab{display:flex;position:fixed;top:0;left:0;right:0;background:#fff}
-  body.imprimindo .prt-rod{display:block;position:fixed;bottom:0;left:0;right:0;background:#fff}
+  body.imprimindo .laudo .prt-cab{display:flex;position:fixed;top:0;left:0;right:0;background:#fff}
+  body.imprimindo .laudo .prt-rod{display:block;position:fixed;bottom:0;left:0;right:0;background:#fff}
   body.imprimindo .laudo .sp-top{height:33mm}
   body.imprimindo .laudo .sp-bot{height:22mm}
   body.imprimindo .laudo table.moldura>thead>tr>td,body.imprimindo .laudo table.moldura>tfoot>tr>td{padding:0;border:0}
@@ -317,6 +321,7 @@ function desenhaNav(h) {
   $('#sair').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); EU = null; iniciar(); };
 }
 window.addEventListener('hashchange', render);
+async function rerender() { const y = window.scrollY; await render(); window.scrollTo(0, y); }
 
 // ====== Login ======
 function telaLogin(msg) {
@@ -479,16 +484,16 @@ async function abaCampo(s, arqs) {
   // ficha conferida
   const desenhaFicha = () => { $('#fc').innerHTML = fichaEditor(F, 'fc'); ligarFicha($('#fc'), F, desenhaFicha); if (travado) $$('#fc input,#fc select,#fc textarea,#fc button').forEach(x => x.disabled = true); };
   desenhaFicha();
-  if ($('#fcs')) $('#fcs').onclick = async () => { try { await salvarServico(s.id, { ficha_campo: F }); toast('Ficha salva'); render(); } catch (e) { erro(e); } };
+  if ($('#fcs')) $('#fcs').onclick = async () => { try { await salvarServico(s.id, { ficha_campo: F }); toast('Ficha salva'); rerender(); } catch (e) { erro(e); } };
   // fotos
-  $$('input[type=file][data-item]').forEach(inp => inp.onchange = async () => { if (!inp.files.length) return; await receberFotos(s.id, inp.dataset.item, [...inp.files]); render(); });
+  $$('input[type=file][data-item]').forEach(inp => inp.onchange = async () => { if (!inp.files.length) return; await receberFotos(s.id, inp.dataset.item, [...inp.files]); rerender(); });
   $$('img[data-ver]').forEach(im => im.onclick = async () => { const u = await urlsAssinadas([im.dataset.ver]); window.open(u[im.dataset.ver], '_blank'); });
   // checklist
   $$('.chip[data-sec]').forEach(b => b.onclick = async () => {
     const k = chave(b.dataset.sec, b.dataset.u, b.dataset.c); const sec = SECOES.find(x => x.id === b.dataset.sec);
     const atual = R.itens[k]?.s || 'OK'; const prox = sec.simnao ? (atual === 'OK' ? 'NA' : 'OK') : ({ OK: 'NC', NC: 'NA', NA: 'OK' })[atual];
     if (prox === 'OK') delete R.itens[k]; else R.itens[k] = Object.assign(R.itens[k] || {}, { s: prox });
-    await salvarR(); render();
+    await salvarR(); rerender();
   });
   $$('[data-obs]').forEach(i => i.onchange = async () => { R.itens[i.dataset.obs].o = i.value.trim(); await salvarR(); });
   $$('[data-piso]').forEach(sel => sel.onchange = async () => { R.pisos = PISO_AMB.map((_, i) => ((R.pisos || [])[i] || PISO_PADRAO[i])); R.pisos[Number(sel.dataset.piso)] = sel.value; await salvarR(); });
